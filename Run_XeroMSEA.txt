@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+#ran using conda environment
+#conda activate msea-env in command line
+from pprint import pprint
+import msea
+from msea import SetLibrary
+
+#load the reference set path
+#gmt_filepath='https://bitbucket.org/wangz10/msea/raw/aee6dd184e9bde152b4d7c2f3c7245efc1b80d23/msea/data/human_genes_associated_microbes/set_library.gmt'
+gmt_filepath_local='/Users/micaelabeckman/Desktop/XeroMsea/msea_data.csv'
+#read the reference file
+d_gmt = msea.read_gmt(gmt_filepath_local)
+#print('Number of microbe-sets:', len(d_gmt))
+#look at number of reference sets in the library
+#print(list(d_gmt.items()))[:3]
+
+#perform msea with Abeoseh's input genera against the library
+microbe_set_input=set(['Haemophilus','Streptococcus','Porphyromonas'])
+
+#use msea.enrich function
+msea_result=msea.enrich(microbe_set_input,d_gmt=d_gmt,universe=1000)
+#look at the top enriched reference microbe-sets
+print(msea_result.head())
+
+#perform msea with adjustment of expected ranks for reference sets. Adjusting for chance using ranks and then uses z-scores to quantify if observed ranks are 
+#significantly different from the expected ranks
+set_library = SetLibrary.load(gmt_filepath_local)
+set_library.get_empirical_ranks(n=20)
+print(set_library.rank_means.shape,set_library.rank_stds.shape)
+
+#perform msea with the adjustment:
+msea_result_adj = set_library.enrich( microbe_set_input, adjust=True, universe=1000)
+print(msea_result_adj.head())
+
+msea_result_adj.to_csv('XeroMicro_MSEA_results12226.csv')
